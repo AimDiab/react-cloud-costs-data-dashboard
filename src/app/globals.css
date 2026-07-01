@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+
+  /* CSS HEX */
+  --full-spectrum-blue: #025FFFff;
+  --prussian-blue: #032139ff;
+  --parchment: #F4F2EFff;
+  --silver: #CCCCCCff;
+  --digital-blue: #0171EBff;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-full-spectrum-blue: var(--full-spectrum-blue);
+  --color-prussian-blue: var(--prussian-blue);
+  --color-parchment: var(--parchment);
+  --color-silver: var(--silver);
+  --color-digital-blue: var(--digital-blue);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+  }
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: Arial, Helvetica, sans-serif;
+}
