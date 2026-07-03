@@ -23,16 +23,7 @@ Open [http://localhost:3000](http://localhost:3000). The home page (`/`) lists e
 
 ## Data
 
-Cost line items live in [`data/costs.json`](data/costs.json) — one row per `(date, account, service, region)`. The API route at `src/app/api/costs/route.ts` reads this file from disk on every request and runs it through the normalization layer in `src/lib/normalize.ts` before returning it to the client, since the source data has real-world quality issues that need to be resolved consistently rather than handled ad hoc in the UI:
-
-- **Duplicate rows** (byte-for-byte re-ingestions, including one with a typo'd account name) are deduped. Rows that merely *share* a date/account/service/region but differ in cost or owner (e.g. a credit adjustment) are kept — they're distinct line items, not duplicates.
-- **Account name typos** are canonicalized per `account_id` using the majority spelling.
-- **Null cost** is excluded from totals/charts (and shown as `$0` in the table) rather than treated as a real zero-cost charge.
-- **Negative cost** is treated as a legitimate credit/refund and included in totals.
-- **Null owner** displays as "Unknown".
-- Both `YYYY-MM-DD` and `MM/DD/YYYY` date formats are normalized to ISO.
-
-`data/summary.json` is a reference rollup (not read by the app — the dashboard derives its own account/monthly/service aggregates from the normalized line items, so there's a single source of truth). `data/empty.json` is exercised by the normalization unit tests to confirm an empty dataset renders a zeroed response instead of failing.
+Cost line items live in [`data/costs.json`](data/costs.json). The app cleans up known data-quality issues (duplicates, typo'd names, missing values, mixed date formats) before computing totals and charts — see `src/lib/normalize.ts` for details.
 
 ## Project structure
 
@@ -49,8 +40,6 @@ src/
     hooks/useCostsData.ts       # client fetch hook (loading/error/success)
 ```
 
-Components are split by responsibility: `AccountListClient`/`AccountDetailClient` own data fetching, presentational pieces (`KpiCard`, `AccountCard`, `CostTrendChart`, `ServiceBreakdownChart`, `CostTable`, `TotalsSummary`, `LoadingState`/`ErrorState`/`EmptyState`) just render props. The account list can be sorted by name, ID, or owner via `AccountSortControls`; the line-item table is independently sortable by column and highlights rows where cost exceeds budget.
-
 ## Testing
 
-Tests are colocated with the code they cover (`*.test.ts(x)`) and run with Jest + React Testing Library via `npm test`. `src/lib/normalize.test.ts` covers the normalization/aggregation logic against handcrafted fixtures (not the real data files); component tests cover rendering and interaction (sorting, empty states, budget highlighting).
+Run `npm test` for the Jest + React Testing Library suite. Tests are colocated with the code they cover (`*.test.ts(x)`).
